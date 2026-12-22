@@ -1,0 +1,43 @@
+# PYN — Process You Need
+
+> PYN is a free, open-source (MIT) process manager, system daemon, native GUI and zero-downtime reverse proxy in one Rust binary, for Windows and Linux. It supervises, monitors and hot-swaps Node.js, Python, Go, Java, .NET, Rust, static sites and Docker containers.
+
+## Features
+
+- Zero-downtime hot-swaps: the built-in proxy keeps the old instance serving until the new one passes its health check, then moves traffic over.
+- Automatic rollback: a build that crashes or fails its health check is removed and the running version keeps serving.
+- Self-healing: crash recovery with capped backoff, hung instances replaced, apps that fail at boot retried.
+- Memory guardian: per-app budget; warns at 80%, hot-swaps at 90%, kills at 100%.
+- PYN Manager: native desktop app with live status, memory, health and logs.
+- Runs as a Windows Service or a systemd daemon.
+- No zombie processes: each instance runs in its own Job Object or process group.
+- Docker built in: `--docker` gives the same blue-green swaps.
+- One static Rust binary, no runtime to install.
+
+## Install
+
+- Linux (any distribution, x86_64): `curl -fsSL https://getpyn.github.io/install.sh | sh`
+- Debian / Ubuntu: https://github.com/getpyn/pyn/releases/latest/download/pyn_amd64.deb
+- Linux tarball: https://github.com/getpyn/pyn/releases/latest/download/pyn-linux-x86_64.tar.gz
+- Windows installer: https://github.com/getpyn/pyn/releases/latest/download/pyn-setup.exe
+- Windows portable zip: https://github.com/getpyn/pyn/releases/latest/download/pyn-windows-x86_64.zip
+
+## Quick start
+
+```
+pyn add . --name api --port 8000   # register the app in this folder (auto-detects how to start it)
+pyn start api
+pyn list
+pyn restart api                    # zero-downtime deploy with automatic rollback
+pyn logs api -f
+pyn add myuser/api:v41 --docker --name api --port 8080
+pyn restart api --image myuser/api:v42
+```
+
+## Links
+
+- [Website](https://getpyn.github.io/)
+- [Source code and documentation](https://github.com/getpyn/pyn#readme)
+- [Releases](https://github.com/getpyn/pyn/releases)
+- [Issues](https://github.com/getpyn/pyn/issues)
+- [Linux install script](https://getpyn.github.io/install.sh)
