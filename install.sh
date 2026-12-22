@@ -78,7 +78,21 @@ main() {
     fi
 
     say "installed $(/usr/bin/pyn --version 2>/dev/null || echo pyn)"
-    say "next: sudo pyn list   (to use pyn without sudo: sudo usermod -aG pyn \$USER, then sign in again)"
+
+    # Let the person installing use pyn without sudo. Members of the pyn group can make PYN run any program as
+    # root, so this is only done for the account that ran this installer (and already has sudo).
+    user="${SUDO_USER:-}"
+    [ -n "$user" ] || { [ "$(id -u)" -ne 0 ] && user=$(id -un); } || true
+    if [ -n "$user" ] && [ "$user" != root ] && getent group pyn >/dev/null 2>&1; then
+        if id -nG "$user" 2>/dev/null | tr ' ' '\n' | grep -qx pyn; then
+            say "$user is already in the pyn group"
+        else
+            $SUDO usermod -aG pyn "$user"
+            say "added $user to the pyn group (it grants root-level control of PYN): sign out and back in, then use pyn without sudo"
+        fi
+    else
+        say "next: sudo pyn list"
+    fi
 }
 
 main "$@"
